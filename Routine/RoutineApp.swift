@@ -12,6 +12,8 @@ import SwiftData
 struct RoutineApp: App
 {
 
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
+
     var sharedModelContainer: ModelContainer =
     {
         let schema = Schema([
@@ -33,11 +35,21 @@ struct RoutineApp: App
     {
         WindowGroup
         {
-            RoutineView()
+            if hasCompletedOnboarding
+            {
+                RoutineView()
                 .task
                 {
                     await NotificationManager.shared.requestAuthorizationIfNeeded()
                 }
+            }
+            else
+            {
+                OnboardingView
+                {
+                    hasCompletedOnboarding = true
+                }
+            }
         }
         .modelContainer(sharedModelContainer)
     }

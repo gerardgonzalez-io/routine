@@ -10,6 +10,10 @@
 		FD8DBF122EECE7D100379DCD /* NewBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD8DBF112EECE7D100379DCD /* NewBlockView.swift */; };
 		FD8DBF142EECFF9E00379DCD /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD8DBF132EECFF9E00379DCD /* ScheduleView.swift */; };
 		FD8DBF162EED0FDF00379DCD /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD8DBF152EED0FDF00379DCD /* NotificationManager.swift */; };
+		FDC20A0D2EEDA8EE009E4F73 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC20A0C2EEDA8EE009E4F73 /* OnboardingView.swift */; };
+		FDC20A0F2EEDA90C009E4F73 /* WelcomePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC20A0E2EEDA90C009E4F73 /* WelcomePage.swift */; };
+		FDC20A112EEDA933009E4F73 /* FeaturePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC20A102EEDA933009E4F73 /* FeaturePage.swift */; };
+		FDC20A132EEDA95E009E4F73 /* FeatureCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC20A122EEDA95E009E4F73 /* FeatureCard.swift */; };
 		FDE143DA2EEB6E8C00262187 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FDE143D62EEB6E8C00262187 /* Assets.xcassets */; };
 		FDE143DC2EEB6E8C00262187 /* RoutineApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDE143D82EEB6E8C00262187 /* RoutineApp.swift */; };
 		FDE143E12EEB6ED400262187 /* Weekday.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDE143E02EEB6ED400262187 /* Weekday.swift */; };
@@ -21,6 +25,10 @@
 		FD8DBF112EECE7D100379DCD /* NewBlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewBlockView.swift; sourceTree = "<group>"; };
 		FD8DBF132EECFF9E00379DCD /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleView.swift; sourceTree = "<group>"; };
 		FD8DBF152EED0FDF00379DCD /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
+		FDC20A0C2EEDA8EE009E4F73 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		FDC20A0E2EEDA90C009E4F73 /* WelcomePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomePage.swift; sourceTree = "<group>"; };
+		FDC20A102EEDA933009E4F73 /* FeaturePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturePage.swift; sourceTree = "<group>"; };
+		FDC20A122EEDA95E009E4F73 /* FeatureCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureCard.swift; sourceTree = "<group>"; };
 		FDE143C82EEB66BD00262187 /* Routine.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Routine.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FDE143D62EEB6E8C00262187 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FDE143D82EEB6E8C00262187 /* RoutineApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineApp.swift; sourceTree = "<group>"; };
@@ -40,6 +48,17 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		FDC20A0B2EEDA8A1009E4F73 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				FDC20A0C2EEDA8EE009E4F73 /* OnboardingView.swift */,
+				FDC20A0E2EEDA90C009E4F73 /* WelcomePage.swift */,
+				FDC20A102EEDA933009E4F73 /* FeaturePage.swift */,
+				FDC20A122EEDA95E009E4F73 /* FeatureCard.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
 		FDE143BF2EEB66BD00262187 = {
 			isa = PBXGroup;
 			children = (
@@ -80,6 +99,7 @@
 		FDE143E42EEB6FC200262187 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				FDC20A0B2EEDA8A1009E4F73 /* Onboarding */,
 				FDE143E52EEB92EB00262187 /* RoutineView.swift */,
 				FD8DBF112EECE7D100379DCD /* NewBlockView.swift */,
 				FD8DBF132EECFF9E00379DCD /* ScheduleView.swift */,
@@ -160,12 +180,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				FDE143DC2EEB6E8C00262187 /* RoutineApp.swift in Sources */,
+				FDC20A112EEDA933009E4F73 /* FeaturePage.swift in Sources */,
 				FDE143E62EEB92EB00262187 /* RoutineView.swift in Sources */,
 				FDE143E12EEB6ED400262187 /* Weekday.swift in Sources */,
+				FDC20A0F2EEDA90C009E4F73 /* WelcomePage.swift in Sources */,
 				FD8DBF122EECE7D100379DCD /* NewBlockView.swift in Sources */,
 				FD8DBF162EED0FDF00379DCD /* NotificationManager.swift in Sources */,
+				FDC20A0D2EEDA8EE009E4F73 /* OnboardingView.swift in Sources */,
 				FDE143E32EEB6EEE00262187 /* RoutineBlock.swift in Sources */,
 				FD8DBF142EECFF9E00379DCD /* ScheduleView.swift in Sources */,
+				FDC20A132EEDA95E009E4F73 /* FeatureCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
