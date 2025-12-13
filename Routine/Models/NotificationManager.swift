@@ -119,6 +119,6 @@ final class NotificationManager: NotificationScheduling
         let start = formatter.string(from: block.startTime)
         let end = formatter.string(from: block.endTime)
         
-        return "From \(start) to \(end). One block at a time builds your future."
+        return "Get ready — your \"\(block.title)\" block starts in 15 minutes."
     }
 }
