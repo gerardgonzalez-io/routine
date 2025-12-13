@@ -34,6 +34,10 @@ struct RoutineApp: App
         WindowGroup
         {
             RoutineView()
+                .task
+                {
+                    await NotificationManager.shared.requestAuthorizationIfNeeded()
+                }
         }
         .modelContainer(sharedModelContainer)
     }

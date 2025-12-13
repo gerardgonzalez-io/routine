@@ -242,6 +242,16 @@ private extension NewBlockView
             editingBlock.isActive = isActive
             
             try? modelContext.save()
+
+            if editingBlock.isActive
+            {
+                NotificationManager.shared.scheduleNotification(for: editingBlock)
+            }
+            else
+            {
+                NotificationManager.shared.cancelNotification(for: editingBlock)
+            }
+            
             dismiss()
         }
         else
@@ -267,6 +277,8 @@ private extension NewBlockView
                 )
                 
                 modelContext.insert(block)
+
+                NotificationManager.shared.scheduleNotification(for: block)
             }
             
             try? modelContext.save()
@@ -322,6 +334,10 @@ private extension NewBlockView
     func deleteBlock()
     {
         guard let editingBlock = blockToEdit else { return }
+        
+        // Cancelar noti del bloque antes de borrarlo
+        NotificationManager.shared.cancelNotification(for: editingBlock)
+        
         modelContext.delete(editingBlock)
         try? modelContext.save()
         dismiss()

@@ -11,8 +11,7 @@ import SwiftData
 struct ScheduleView: View
 {
     @Environment(\.modelContext) private var modelContext
-    
-    // Todos los bloques de la semana, ordenados por día y hora
+
     @Query(
         sort: [
             SortDescriptor(\RoutineBlock.weekdayRawValue),
@@ -64,8 +63,6 @@ struct ScheduleView: View
         }
     }
 }
-
-// MARK: - Helpers
 
 private extension ScheduleView
 {
@@ -157,14 +154,13 @@ private extension ScheduleView
         for index in offsets
         {
             let block = dayBlocks[index]
+            NotificationManager.shared.cancelNotification(for: block)
             modelContext.delete(block)
         }
         
         try? modelContext.save()
     }
 }
-
-// MARK: - Preview
 
 #Preview
 {
