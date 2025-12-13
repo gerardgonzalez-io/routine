@@ -24,7 +24,7 @@ struct FeaturePage: View
             FeatureCard(iconName: "calendar.badge.clock",
                         description: "Design smart focus blocks instead of relying on motivation.")
             
-            FeatureCard(iconName: "repeat",
+            FeatureCard(iconName: "clock.arrow.trianglehead.counterclockwise.rotate.90",
                         description: "Let your focus blocks bring structure to every day.")
             
             FeatureCard(iconName: "trophy.fill",

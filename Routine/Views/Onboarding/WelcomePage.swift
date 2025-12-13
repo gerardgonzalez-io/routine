@@ -19,7 +19,7 @@ struct WelcomePage: View
                     .frame(width: 150, height: 150)
                     .foregroundStyle(.tint)
 
-                Image(systemName: "calendar.badge.checkmark")
+                Image(systemName: "clock.arrow.trianglehead.2.counterclockwise.rotate.90")
                     .font(.system(size: 70))
                     .foregroundStyle(.white)
             }
