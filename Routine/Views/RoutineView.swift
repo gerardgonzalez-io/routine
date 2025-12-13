@@ -142,24 +142,27 @@ private extension RoutineView
             Text(fullDateString)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-            
-            HStack(spacing: 8)
+
+            if !todaysBlocks.isEmpty
             {
-                Image(systemName: "target")
-                    .font(.system(size: 13, weight: .semibold))
-                
-                Text("Your focus blocks for today")
-                    .font(.caption)
-                    .fontWeight(.medium)
+                HStack(spacing: 8)
+                {
+                    Image(systemName: "target")
+                        .font(.system(size: 13, weight: .semibold))
+                    
+                    Text("Your focus blocks for today")
+                        .font(.caption)
+                        .fontWeight(.medium)
+                }
+                .foregroundStyle(Color.orangeBrand)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(
+                    Capsule()
+                        .fill(Color.orangeBrand.opacity(0.12))
+                )
+                .padding(.top, 2)
             }
-            .foregroundStyle(Color.orangeBrand)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(
-                Capsule()
-                    .fill(Color.orangeBrand.opacity(0.12))
-            )
-            .padding(.top, 2)
         }
     }
     
