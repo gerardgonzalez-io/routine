@@ -78,7 +78,6 @@ private extension ScheduleView
     {
         HStack(spacing: 12)
         {
-            // Iconito con gradiente, estilo tarjeta de ejemplo
             ZStack {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(
@@ -95,7 +94,6 @@ private extension ScheduleView
             }
             .frame(width: 40, height: 40)
             
-            // Título + horario
             VStack(alignment: .leading, spacing: 4) {
                 Text(block.title)
                     .font(.system(.body, design: .rounded))
@@ -109,15 +107,33 @@ private extension ScheduleView
             
             Spacer()
             
-            // Estado + chevron
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(block.isActive ? Color.orangeBrand : Color.gray.opacity(0.5))
-                    .frame(width: 8, height: 8)
+            VStack(alignment: .trailing, spacing: 6) {
+                Text(block.isActive ? "Active" : "Inactive")
+                    .font(.caption2)
+                    .fontWeight(.medium)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(
+                        Capsule()
+                            .fill(
+                                block.isActive
+                                ? Color.orangeBrand.opacity(0.16)
+                                : Color.gray.opacity(0.16)
+                            )
+                    )
+                    .foregroundStyle(
+                        block.isActive
+                        ? Color.orangeBrand
+                        : Color.secondary
+                    )
                 
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                Circle()
+                    .fill(
+                        block.isActive
+                        ? Color.orangeBrand
+                        : Color.gray.opacity(0.4)
+                    )
+                    .frame(width: 8, height: 8)
             }
         }
         .padding(.vertical, 8)
