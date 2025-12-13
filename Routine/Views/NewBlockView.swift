@@ -25,7 +25,8 @@ struct NewBlockView: View
     @State private var isActive: Bool
     @State private var showConflictAlert = false
     @State private var conflictMessage = ""
-    
+    @FocusState private var isTitleFocused: Bool
+
     init(blockToEdit: RoutineBlock? = nil)
     {
         self.blockToEdit = blockToEdit
@@ -108,8 +109,30 @@ private extension NewBlockView
     {
         Section("Details")
         {
-            TextField("Block title", text: $title)
-                .textInputAutocapitalization(.words)
+            HStack {
+                TextField("Block title", text: $title)
+                    .textInputAutocapitalization(.words)
+                    .focused($isTitleFocused)
+                    .submitLabel(.done)
+                    .onSubmit {
+                        isTitleFocused = false
+                    }
+
+                if !title.isEmpty
+                {
+                    Button
+                    {
+                        title = ""
+                    }
+                    label:
+                    {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 16))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
     
@@ -137,7 +160,6 @@ private extension NewBlockView
         {
             if isEditing
             {
-                // Simple: mostramos el día, sin cambiarlo (MVP)
                 if let day = selectedWeekdays.first
                 {
                     HStack
@@ -335,7 +357,6 @@ private extension NewBlockView
     {
         guard let editingBlock = blockToEdit else { return }
         
-        // Cancelar noti del bloque antes de borrarlo
         NotificationManager.shared.cancelNotification(for: editingBlock)
         
         modelContext.delete(editingBlock)
