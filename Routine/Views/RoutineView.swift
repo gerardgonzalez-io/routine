@@ -6,9 +6,15 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct RoutineView: View
 {
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \RoutineBlock.startTime)
+    private var allBlocks: [RoutineBlock]
+    @State private var isPresentingNewBlock = false
+
     var body: some View
     {
         NavigationStack
@@ -37,7 +43,7 @@ struct RoutineView: View
                 {
                     Button
                     {
-
+                        isPresentingNewBlock = true
                     }
                     label:
                     {
@@ -47,22 +53,71 @@ struct RoutineView: View
                     }
                 }
             }
+            .sheet(isPresented: $isPresentingNewBlock)
+            {
+                NewBlockView()
+            }
         }
     }
 }
 
 private extension RoutineView
 {
+    var todayWeekday: Weekday
+    {
+        let calendar = Calendar.current
+        let systemWeekday = calendar.component(.weekday, from: Date())
+        
+        switch systemWeekday
+        {
+        case 1: return .sunday
+        case 2: return .monday
+        case 3: return .tuesday
+        case 4: return .wednesday
+        case 5: return .thursday
+        case 6: return .friday
+        case 7: return .saturday
+        default: return .monday
+        }
+    }
+
+    var todaysBlocks: [RoutineBlock]
+    {
+        allBlocks
+            .filter { $0.weekday == todayWeekday }
+            .sorted { $0.startTime < $1.startTime }
+    }
+
+    var dayNameString: String
+    {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEEE"
+        return formatter.string(from: Date())
+    }
     
+    var fullDateString: String
+    {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMMM d, yyyy"
+        return formatter.string(from: Date())
+    }
+    
+    func timeRangeString(for block: RoutineBlock) -> String
+    {
+        let formatter = DateFormatter()
+        formatter.timeStyle = .short
+        return "\(formatter.string(from: block.startTime)) – \(formatter.string(from: block.endTime))"
+    }
+
     var headerSection: some View
     {
         VStack(alignment: .leading, spacing: 10)
         {
-            Text("Wednesday")
+            Text(dayNameString)
                 .font(.system(size: 32, weight: .bold, design: .rounded))
                 .foregroundStyle(.primary)
             
-            Text("December 11, 2025")
+            Text(fullDateString)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             
@@ -90,33 +145,38 @@ private extension RoutineView
     {
         VStack(alignment: .leading, spacing: 18)
         {
-            RoutineBlockCardView(
-                title: "Gym",
-                timeRange: "6:00 – 8:00",
-                motivationText: "One block at a time builds your future.",
-                isActive: true
-            )
-            
-            RoutineBlockCardView(
-                title: "C Study",
-                timeRange: "10:30 – 12:30",
-                motivationText: "One block at a time builds your future.",
-                isActive: true
-            )
-            
-            RoutineBlockCardView(
-                title: "iOS Study",
-                timeRange: "15:00 – 19:00",
-                motivationText: "One block at a time builds your future.",
-                isActive: true
-            )
+            if todaysBlocks.isEmpty
+            {
+                VStack(alignment: .leading, spacing: 8)
+                {
+                    Text("No blocks for today")
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                    
+                    Text("Tap + to create your first focus block.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.top, 8)
+            }
+            else
+            {
+                ForEach(todaysBlocks)
+                { block in
+                    RoutineBlockCardView(
+                        title: block.title,
+                        timeRange: timeRangeString(for: block),
+                        motivationText: "One block at a time builds your future.",
+                        isActive: block.isActive
+                    )
+                }
+            }
         }
     }
 }
 
 struct RoutineBlockCardView: View
 {
-    
     let title: String
     let timeRange: String
     let motivationText: String
@@ -148,7 +208,6 @@ struct RoutineBlockCardView: View
             
             VStack(alignment: .leading, spacing: 18)
             {
-
                 HStack(spacing: 10)
                 {
                     ZStack
@@ -184,7 +243,8 @@ struct RoutineBlockCardView: View
                     .font(.system(size: 32, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 
-                HStack(alignment: .center, spacing: 8) {
+                HStack(alignment: .center, spacing: 8)
+                {
                     Text(motivationText)
                         .font(.footnote)
                         .foregroundStyle(.white.opacity(0.92))

@@ -13,12 +13,17 @@ struct NewBlockView: View
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
+    @Query(sort: \RoutineBlock.startTime)
+    private var allBlocks: [RoutineBlock]
+
     @State private var title: String = ""
     @State private var startTime: Date = Calendar.current.date(bySettingHour: 6, minute: 0, second: 0, of: Date()) ?? Date()
     @State private var endTime: Date = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date()) ?? Date()
     @State private var selectedWeekdays: Set<Weekday> = [.monday, .tuesday, .wednesday, .thursday, .friday]
     @State private var isActive: Bool = true
-    
+    @State private var showConflictAlert = false
+    @State private var conflictMessage = ""
+
     var body: some View
     {
         NavigationStack
@@ -52,6 +57,14 @@ struct NewBlockView: View
                     }
                     .disabled(!isFormValid)
                 }
+            }
+            .alert("Time conflict", isPresented: $showConflictAlert)
+            {
+                Button("OK", role: .cancel) { }
+            }
+            message:
+            {
+                Text(conflictMessage)
             }
         }
     }
@@ -162,6 +175,16 @@ private extension NewBlockView
     {
         for weekday in selectedWeekdays
         {
+            if hasConflict(weekday: weekday, start: startTime, end: endTime)
+            {
+                conflictMessage = "This time range overlaps with another block on \(weekday.displayName)."
+                showConflictAlert = true
+                return
+            }
+        }
+
+        for weekday in selectedWeekdays
+        {
             let block = RoutineBlock(
                 title: title.trimmingCharacters(in: .whitespacesAndNewlines),
                 weekday: weekday,
@@ -175,6 +198,28 @@ private extension NewBlockView
         
         try? modelContext.save()
         dismiss()
+    }
+    
+    func hasConflict(
+        weekday: Weekday,
+        start: Date,
+        end: Date
+    ) -> Bool
+    {
+        let blocksSameDay = allBlocks.filter { $0.weekday == weekday }
+        
+        for block in blocksSameDay
+        {
+            let existingStart = block.startTime
+            let existingEnd = block.endTime
+            
+            if start < existingEnd && end > existingStart
+            {
+                return true
+            }
+        }
+        
+        return false
     }
 }
 
