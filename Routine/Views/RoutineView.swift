@@ -55,6 +55,17 @@ struct RoutineView: View
             .navigationBarTitleDisplayMode(.inline)
             .toolbar
             {
+                ToolbarItem(placement: .topBarLeading)
+                {
+                    NavigationLink {
+                        ScheduleView()
+                    } label: {
+                        Image(systemName: "calendar")
+                            .font(.system(size: 18, weight: .semibold))
+                            .padding(8)
+                    }
+                }
+
                 ToolbarItem(placement: .topBarTrailing)
                 {
                     Button
@@ -298,7 +309,7 @@ struct RoutineBlockCardView: View
     }
 }
 
-private extension Color
+extension Color
 {
     /// #F97316
     static let orangeBrand = Color(
