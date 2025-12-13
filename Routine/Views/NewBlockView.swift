@@ -12,18 +12,47 @@ struct NewBlockView: View
 {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-
+    
     @Query(sort: \RoutineBlock.startTime)
     private var allBlocks: [RoutineBlock]
-
-    @State private var title: String = ""
-    @State private var startTime: Date = Calendar.current.date(bySettingHour: 6, minute: 0, second: 0, of: Date()) ?? Date()
-    @State private var endTime: Date = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date()) ?? Date()
-    @State private var selectedWeekdays: Set<Weekday> = [.monday, .tuesday, .wednesday, .thursday, .friday]
-    @State private var isActive: Bool = true
+    
+    private let blockToEdit: RoutineBlock?
+    
+    @State private var title: String
+    @State private var startTime: Date
+    @State private var endTime: Date
+    @State private var selectedWeekdays: Set<Weekday>
+    @State private var isActive: Bool
     @State private var showConflictAlert = false
     @State private var conflictMessage = ""
-
+    
+    init(blockToEdit: RoutineBlock? = nil)
+    {
+        self.blockToEdit = blockToEdit
+        
+        let calendar = Calendar.current
+        let now = Date()
+        let defaultStart = calendar.date(bySettingHour: 6, minute: 0, second: 0, of: now) ?? now
+        let defaultEnd = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: now) ?? now
+        
+        if let block = blockToEdit
+        {
+            _title = State(initialValue: block.title)
+            _startTime = State(initialValue: block.startTime)
+            _endTime = State(initialValue: block.endTime)
+            _selectedWeekdays = State(initialValue: [block.weekday])
+            _isActive = State(initialValue: block.isActive)
+        }
+        else
+        {
+            _title = State(initialValue: "")
+            _startTime = State(initialValue: defaultStart)
+            _endTime = State(initialValue: defaultEnd)
+            _selectedWeekdays = State(initialValue: [.monday, .tuesday, .wednesday, .thursday, .friday])
+            _isActive = State(initialValue: true)
+        }
+    }
+    
     var body: some View
     {
         NavigationStack
@@ -34,10 +63,13 @@ struct NewBlockView: View
                 timeSection
                 daysSection
                 activeSection
+                if isEditing {
+                    deleteSection
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("New block")
+            .navigationTitle(blockToEdit == nil ? "New block" : "Edit block")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar
             {
@@ -61,9 +93,7 @@ struct NewBlockView: View
             .alert("Time conflict", isPresented: $showConflictAlert)
             {
                 Button("OK", role: .cancel) { }
-            }
-            message:
-            {
+            } message: {
                 Text(conflictMessage)
             }
         }
@@ -72,6 +102,8 @@ struct NewBlockView: View
 
 private extension NewBlockView
 {
+    var isEditing: Bool { blockToEdit != nil }
+    
     var detailsSection: some View
     {
         Section("Details")
@@ -103,22 +135,39 @@ private extension NewBlockView
     {
         Section("Days")
         {
-            VStack(alignment: .leading, spacing: 8)
+            if isEditing
             {
-                Text("Repeat on")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 40), spacing: 8)], spacing: 8)
+                // Simple: mostramos el día, sin cambiarlo (MVP)
+                if let day = selectedWeekdays.first
                 {
-                    ForEach(Weekday.allCases)
-                    { day in
-                        dayChip(for: day)
+                    HStack
+                    {
+                        Text("Day")
+                        Spacer()
+                        Text(day.displayName)
+                            .foregroundStyle(.secondary)
                     }
                 }
-                .padding(.top, 4)
             }
-            .padding(.vertical, 4)
+            else
+            {
+                VStack(alignment: .leading, spacing: 8)
+                {
+                    Text("Repeat on")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 40), spacing: 8)], spacing: 8)
+                    {
+                        ForEach(Weekday.allCases)
+                        { day in
+                            dayChip(for: day)
+                        }
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(.vertical, 4)
+            }
         }
     }
     
@@ -156,7 +205,7 @@ private extension NewBlockView
                     Capsule()
                         .fill(
                             isSelected
-                            ? Color.orange  // cámbialo a .orangeBrand cuando lo hagas global
+                            ? Color.orange
                             : Color(.systemGray5)
                         )
                 )
@@ -173,40 +222,68 @@ private extension NewBlockView
 
     func saveBlock()
     {
-        for weekday in selectedWeekdays
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        if let editingBlock = blockToEdit
         {
-            if hasConflict(weekday: weekday, start: startTime, end: endTime)
+            guard let weekday = selectedWeekdays.first else { return }
+            
+            if hasConflict(weekday: weekday, start: startTime, end: endTime, ignoring: editingBlock)
             {
                 conflictMessage = "This time range overlaps with another block on \(weekday.displayName)."
                 showConflictAlert = true
                 return
             }
-        }
-
-        for weekday in selectedWeekdays
-        {
-            let block = RoutineBlock(
-                title: title.trimmingCharacters(in: .whitespacesAndNewlines),
-                weekday: weekday,
-                startTime: startTime,
-                endTime: endTime,
-                isActive: isActive
-            )
             
-            modelContext.insert(block)
+            editingBlock.title = trimmedTitle
+            editingBlock.weekday = weekday
+            editingBlock.startTime = startTime
+            editingBlock.endTime = endTime
+            editingBlock.isActive = isActive
+            
+            try? modelContext.save()
+            dismiss()
         }
-        
-        try? modelContext.save()
-        dismiss()
+        else
+        {
+            for weekday in selectedWeekdays
+            {
+                if hasConflict(weekday: weekday, start: startTime, end: endTime)
+                {
+                    conflictMessage = "This time range overlaps with another block on \(weekday.displayName)."
+                    showConflictAlert = true
+                    return
+                }
+            }
+            
+            for weekday in selectedWeekdays
+            {
+                let block = RoutineBlock(
+                    title: trimmedTitle,
+                    weekday: weekday,
+                    startTime: startTime,
+                    endTime: endTime,
+                    isActive: isActive
+                )
+                
+                modelContext.insert(block)
+            }
+            
+            try? modelContext.save()
+            dismiss()
+        }
     }
     
     func hasConflict(
         weekday: Weekday,
         start: Date,
-        end: Date
+        end: Date,
+        ignoring blockToIgnore: RoutineBlock? = nil
     ) -> Bool
     {
-        let blocksSameDay = allBlocks.filter { $0.weekday == weekday }
+        let blocksSameDay = allBlocks.filter {
+            $0.weekday == weekday && $0.id != blockToIgnore?.id
+        }
         
         for block in blocksSameDay
         {
@@ -220,6 +297,34 @@ private extension NewBlockView
         }
         
         return false
+    }
+    
+    var deleteSection: some View
+    {
+        Section
+        {
+            Button(role: .destructive)
+            {
+                deleteBlock()
+            }
+            label:
+            {
+                HStack
+                {
+                    Spacer()
+                    Text("Delete block")
+                    Spacer()
+                }
+            }
+        }
+    }
+
+    func deleteBlock()
+    {
+        guard let editingBlock = blockToEdit else { return }
+        modelContext.delete(editingBlock)
+        try? modelContext.save()
+        dismiss()
     }
 }
 

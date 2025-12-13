@@ -8,13 +8,29 @@
 import SwiftUI
 import SwiftData
 
+private enum BlockSheetMode: Identifiable
+{
+    case new
+    case edit(RoutineBlock)
+    
+    var id: String
+    {
+        switch self
+        {
+        case .new: return "new"
+        case .edit(let block): return block.id.uuidString
+        }
+    }
+}
+
 struct RoutineView: View
 {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \RoutineBlock.startTime)
     private var allBlocks: [RoutineBlock]
-    @State private var isPresentingNewBlock = false
-
+    
+    @State private var sheetMode: BlockSheetMode?
+    
     var body: some View
     {
         NavigationStack
@@ -43,7 +59,7 @@ struct RoutineView: View
                 {
                     Button
                     {
-                        isPresentingNewBlock = true
+                        sheetMode = .new
                     }
                     label:
                     {
@@ -53,9 +69,15 @@ struct RoutineView: View
                     }
                 }
             }
-            .sheet(isPresented: $isPresentingNewBlock)
-            {
-                NewBlockView()
+            .sheet(item: $sheetMode)
+            { mode in
+                switch mode
+                {
+                case .new:
+                    NewBlockView()
+                case .edit(let block):
+                    NewBlockView(blockToEdit: block)
+                }
             }
         }
     }
@@ -163,12 +185,20 @@ private extension RoutineView
             {
                 ForEach(todaysBlocks)
                 { block in
-                    RoutineBlockCardView(
-                        title: block.title,
-                        timeRange: timeRangeString(for: block),
-                        motivationText: "One block at a time builds your future.",
-                        isActive: block.isActive
-                    )
+                    Button
+                    {
+                        sheetMode = .edit(block)
+                    }
+                    label:
+                    {
+                        RoutineBlockCardView(
+                            title: block.title,
+                            timeRange: timeRangeString(for: block),
+                            motivationText: "One block at a time builds your future.",
+                            isActive: block.isActive
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
